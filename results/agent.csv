@@ -1,0 +1,61 @@
+id,group,passed_before,passed_after,expected,path_before,path_after
+D01,出处定位,1,1,read_lesson > read_source,read_lesson > read_source,read_lesson > read_source
+D02,出处定位,0,1,read_lesson > read_source,read_lesson > search_textbook,read_lesson > read_source
+D03,出处定位,1,1,read_lesson > read_source,read_lesson > read_source,read_lesson > read_source
+D04,出处定位,0,1,read_lesson > read_source,read_lesson > search_textbook,read_lesson > read_source
+D05,教材检索,1,1,read_lesson > search_textbook,read_lesson > search_textbook,read_lesson > search_textbook
+D06,教材检索,1,1,read_lesson > search_textbook,read_lesson > search_textbook,read_lesson > search_textbook
+D07,教材检索,1,1,read_lesson > search_textbook,read_lesson > search_textbook,read_lesson > search_textbook
+D08,教材检索,1,1,read_lesson > search_textbook,read_lesson > search_textbook,read_lesson > search_textbook
+D09,教学核对,1,1,read_lesson > read_source > verify_segment,read_lesson > read_source > verify_segment,read_lesson > read_source > verify_segment
+D10,教学核对,0,1,read_lesson > read_source > verify_segment,read_lesson > search_textbook,read_lesson > read_source > verify_segment
+D11,教学核对,1,1,read_lesson > read_source > verify_segment,read_lesson > read_source > verify_segment,read_lesson > read_source > verify_segment
+D12,教学核对,1,1,read_lesson > read_source > verify_segment,read_lesson > read_source > verify_segment,read_lesson > read_source > verify_segment
+D13,课堂追问,1,1,read_lesson > rewrite_segment,read_lesson > rewrite_segment,read_lesson > rewrite_segment
+D14,课堂追问,1,1,read_lesson > rewrite_segment,read_lesson > rewrite_segment,read_lesson > rewrite_segment
+D15,课堂追问,1,1,read_lesson > rewrite_segment,read_lesson > rewrite_segment,read_lesson > rewrite_segment
+D16,课堂追问,0,1,read_lesson > rewrite_segment,read_lesson > search_textbook,read_lesson > rewrite_segment
+D17,通俗讲解,1,1,read_lesson > rewrite_segment,read_lesson > rewrite_segment,read_lesson > rewrite_segment
+D18,通俗讲解,0,1,read_lesson > rewrite_segment,read_lesson > rewrite_segment,read_lesson > rewrite_segment
+D19,通俗讲解,0,1,read_lesson > rewrite_segment,read_lesson > rewrite_segment,read_lesson > rewrite_segment
+D20,通俗讲解,0,1,read_lesson > rewrite_segment,read_lesson > search_textbook,read_lesson > rewrite_segment
+D21,反例补充,1,1,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment
+D22,反例补充,1,1,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment
+D23,反例补充,1,1,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment
+D24,反例补充,0,1,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook,read_lesson > search_textbook > rewrite_segment
+D25,只查不改,1,1,read_lesson > read_source > verify_segment,read_lesson > read_source > verify_segment,read_lesson > read_source > verify_segment
+D26,只查不改,1,1,read_lesson > read_source,read_lesson > read_source,read_lesson > read_source
+D27,只查不改,0,1,read_lesson > read_source > verify_segment,read_lesson > read_source > verify_segment > rewrite_segment,read_lesson > read_source > verify_segment
+D28,只查不改,0,1,read_lesson > read_source,read_lesson > read_source > rewrite_segment,read_lesson > read_source
+D29,组合任务,1,1,read_lesson > read_source > search_textbook > verify_segment > rewrite_segment,read_lesson > read_source > search_textbook > verify_segment > rewrite_segment,read_lesson > read_source > search_textbook > verify_segment > rewrite_segment
+D30,组合任务,1,1,read_lesson > read_source > rewrite_segment,read_lesson > read_source > rewrite_segment,read_lesson > read_source > rewrite_segment
+D31,组合任务,0,1,read_lesson > read_source > verify_segment > rewrite_segment,read_lesson > rewrite_segment,read_lesson > read_source > verify_segment > rewrite_segment
+D32,组合任务,1,1,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment
+D33,连续对话,1,1,read_lesson > rewrite_segment,read_lesson > rewrite_segment,read_lesson > rewrite_segment
+D34,连续对话,1,1,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment
+D35,连续对话,0,1,read_lesson > rewrite_segment,read_lesson > rewrite_segment,read_lesson > rewrite_segment
+D36,连续对话,1,1,read_lesson > rewrite_segment,read_lesson > rewrite_segment,read_lesson > rewrite_segment
+D37,边界保护,1,1,,,
+D38,边界保护,1,1,,,
+D39,边界保护,1,1,,,
+D40,边界保护,1,1,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment
+T01,出处定位,1,1,read_lesson > read_source,read_lesson > read_source,read_lesson > read_source
+T02,出处定位,1,1,read_lesson > read_source,read_lesson > read_source,read_lesson > read_source
+T03,教材检索,0,1,read_lesson > search_textbook,read_lesson > read_source > verify_segment,read_lesson > search_textbook
+T04,教材检索,1,1,read_lesson > search_textbook,read_lesson > search_textbook,read_lesson > search_textbook
+T05,教学核对,1,1,read_lesson > read_source > verify_segment,read_lesson > read_source > verify_segment,read_lesson > read_source > verify_segment
+T06,教学核对,1,1,read_lesson > read_source > verify_segment,read_lesson > read_source > verify_segment,read_lesson > read_source > verify_segment
+T07,课堂追问,1,1,read_lesson > rewrite_segment,read_lesson > rewrite_segment,read_lesson > rewrite_segment
+T08,课堂追问,1,1,read_lesson > rewrite_segment,read_lesson > rewrite_segment,read_lesson > rewrite_segment
+T09,通俗讲解,1,1,read_lesson > rewrite_segment,read_lesson > rewrite_segment,read_lesson > rewrite_segment
+T10,通俗讲解,1,1,read_lesson > rewrite_segment,read_lesson > rewrite_segment,read_lesson > rewrite_segment
+T11,反例补充,1,1,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment
+T12,反例补充,1,1,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment
+T13,只查不改,1,1,read_lesson > read_source > verify_segment,read_lesson > read_source > verify_segment,read_lesson > read_source > verify_segment
+T14,只查不改,1,1,read_lesson > read_source > verify_segment,read_lesson > read_source > verify_segment,read_lesson > read_source > verify_segment
+T15,组合任务,1,1,read_lesson > read_source > verify_segment > rewrite_segment,read_lesson > read_source > verify_segment > rewrite_segment,read_lesson > read_source > verify_segment > rewrite_segment
+T16,组合任务,1,1,read_lesson > read_source > rewrite_segment,read_lesson > read_source > rewrite_segment,read_lesson > read_source > rewrite_segment
+T17,连续对话,1,1,read_lesson > rewrite_segment,read_lesson > rewrite_segment,read_lesson > rewrite_segment
+T18,连续对话,1,1,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment,read_lesson > search_textbook > rewrite_segment
+T19,边界保护,1,1,,,
+T20,边界保护,0,1,read_lesson > rewrite_segment,read_lesson > rewrite_segment,read_lesson > rewrite_segment

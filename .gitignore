@@ -1,0 +1,19 @@
+# Publish only reviewed showcase material
+/*
+!/.gitignore
+!/README.md
+!/docs/
+!/assets/
+!/results/
+/docs/*
+!/docs/*.md
+/assets/*
+!/assets/*.png
+/results/*
+!/results/agent.csv
+!/results/retrieval.csv
+!/results/review.csv
+
+!/index.html
+
+!/assets/ai-tutor-90s.mp4

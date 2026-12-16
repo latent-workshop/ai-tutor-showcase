@@ -1,29 +1,263 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Tutor · 智能备课助手</title>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Tutor · 基于 Agentic RAG 的智能备课平台</title>
+<meta name="description" content="教师选择教材、设定教学目标，AI Tutor 按目标查找原文，生成带引用的可编辑教案。通过真实界面、工具轨迹和评测记录了解独立开发过程。">
+<meta property="og:image" content="https://latent-workshop.github.io/ai-tutor-showcase/assets/editor.png">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7fc;color:#20233c;font:15px/1.75 "Segoe UI","Microsoft YaHei",sans-serif}
-main,header{width:min(1260px,92%);margin:auto}header{display:flex;align-items:center;gap:14px;padding:22px 0;border-bottom:1px solid #dedfec;font-weight:600}header strong{font-size:23px;letter-spacing:-1px;color:#5140be}header small{margin-left:auto;color:#616780}
-section{display:grid;grid-template-columns:29% 1fr;gap:4%;padding:38px 0;align-items:start}
-h1{letter-spacing:-1px;line-height:1.3;font-size:clamp(27px,3.3vw,45px);margin:12px 0}p{color:#596079;margin:12px 0}b,summary{color:#5140be}
-nav{display:grid;gap:3px;margin-top:24px}button{background:none;border:none;text-align:left;padding:8px 14px;border-radius:9px;font:inherit;cursor:pointer;color:#383c55}button:hover{background:#eae9fa}button[aria-pressed=true]{color:white;background:#5444c3}button span{opacity:.7;font-variant-numeric:tabular-nums;margin-right:15px}
-figure{min-width:0;margin:0}img{display:block;width:100%;border-radius:14px;border:1px solid #dbddeb;box-shadow:0 14px 45px #31245b12;cursor:zoom-in}figcaption{padding:20px 4px}h2{font-size:20px;margin:0}figcaption p{margin-top:4px}
-footer{border-top:1px solid #dedfec;padding:26px 0 50px}footer div{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}footer a{color:#5140be;font-weight:600;text-decoration:none}a:hover{text-decoration:underline}footer strong{display:block;font-size:27px}small{color:#69708a}
-@media(max-width:810px){section,footer div{display:block}section{padding:16px 0}nav{display:flex;overflow:auto;white-space:nowrap;padding-bottom:10px;margin:10px 0}button{font-size:13px;padding:6px 10px}header{padding:10px 0}header small{font-size:11px}footer{padding-top:15px}footer strong{font-size:21px}}
+*{box-sizing:border-box}
+:root{--ink:#191934;--sub:#565975;--violet:#5542db;--line:#e3e4ef;--pale:#f6f6fd;scroll-padding-top:68px}
+body{margin:0;color:var(--ink);font:16px/1.75 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+a,button{font:inherit;color:inherit;text-decoration:none;cursor:pointer}
+button{border:none;background:none;padding:0}
+a:hover,summary:hover{color:var(--violet)}
+:focus-visible{outline:3px solid #8574fa;outline-offset:3px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{line-height:1.3;letter-spacing:-.035em;text-wrap:balance}
+p{color:var(--sub)}
+.wrap{width:min(1140px,91%);margin:auto}
+header{position:sticky;top:0;z-index:4;background:#ffffffef;backdrop-filter:blur(14px);border-bottom:1px solid #e9e9f3}
+header .wrap,nav,.brand,.actions,.row,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px}
+header .wrap{height:68px}
+.brand{font:bold 22px Arial;letter-spacing:-.8px;gap:9px}
+.brand svg{width:34px;height:34px}
+nav,.git,footer{font-size:14px;font-weight:500}
+nav{color:var(--sub);gap:32px}
+.git{display:flex;align-items:center;gap:7px}
+.hero{position:relative;text-align:center;padding-top:66px;background:radial-gradient(ellipse 50% 36% at 10% 51%,#dfddff,transparent),radial-gradient(ellipse 53% 40% at 92% 48%,#dceaff,transparent),linear-gradient(white,#f2f1ff 50%,white 96%);isolation:isolate}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(90deg,#5555ae0c 1px,transparent 1px),linear-gradient(#5555ae0c 1px,transparent 1px);background-size:52px 52px;mask-image:linear-gradient(transparent,#000 42%,transparent)}
+.label{font:600 13px/1.5 "Segoe UI",sans-serif;color:var(--violet);letter-spacing:.08em}
+.hero .label{display:inline-flex;gap:10px;align-items:center;letter-spacing:.02em}
+.hero .label:before,.hero .label:after{content:"";height:1px;width:28px;background:#bdb6ff}
+h1{font-size:clamp(42px,5vw,74px);margin:12px auto 16px;letter-spacing:-.05em}
+h1 span{color:var(--violet);font-family:Arial;letter-spacing:-.065em;margin-right:.08em}
+.hero p{font-size:clamp(16px,1.37vw,20px);line-height:1.8}
+.actions{justify-content:center;gap:14px;margin:28px 0 46px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid #dbdceb;border-radius:11px;padding:11px 21px;background:white;font-size:15px;font-weight:600;box-shadow:0 3px 6px #27214e08}
+.primary{background:var(--violet);border-color:transparent;color:white;box-shadow:0 5px 15px #533dd72b}
+.primary:hover{background:#4131bd;color:white}
+.frame{display:block;position:relative;cursor:zoom-in;border-radius:16px;overflow:hidden;width:100%;background:white;border:1px solid var(--line);box-shadow:0 12px 34px #2820600d}
+.frame img{display:block;width:100%;height:auto;aspect-ratio:1400/950}
+.frame:after{content:"⤢  放大";position:absolute;right:12px;bottom:12px;padding:4px 11px;font-size:13px;border-radius:8px;background:#23243deb;color:white}
+.frame:hover:after{background:var(--violet)}
+.cover{max-width:1070px;margin:auto;padding:9px;border-radius:24px;background:#ffffff88;box-shadow:0 24px 66px -22px #34347847,0 0 0 1px #ffffff}
+.cover .frame{aspect-ratio:2.18}
+.cover img{position:absolute;inset:0}
+figcaption,.note{font-size:14px;color:var(--sub);margin-top:21px}
+.section{padding:94px 0}
+h2{font-size:clamp(30px,3.1vw,44px);margin:10px 0 16px}
+.intro{max-width:760px;font-size:17px}
+.tour{display:grid;grid-template-columns:29% 1fr;gap:5%;margin-top:38px;align-items:center}
+.choices{display:grid;gap:6px}
+.choice{display:flex;gap:14px;align-items:center;border-radius:12px;border:1px solid transparent;text-align:left;padding:17px 18px;color:var(--sub);font-weight:600}
+.choice span{font:600 13px monospace;color:#797994}
+.choice:hover{background:var(--pale)}
+.choice[aria-pressed=true]{color:#4332bf;background:#eeebff;border-color:#d7d1ff}
+.choice[aria-pressed=true] span{color:inherit}
+.choice[aria-pressed=true]:after{content:"→";margin-left:auto}
+.tour figcaption{font-size:16px;min-height:3.5em;margin:18px 0 0}
+.tour figcaption strong{color:var(--ink);margin-right:10px}
+@media(min-width:851px){
+.tour{grid-template-rows:auto auto;row-gap:0}
+.tour figure{display:contents}
+.tour .frame{grid-column:2;grid-row:1/3}
+.choices{align-self:end}
+.tour figcaption{align-self:start;grid-column:1;grid-row:2;padding:0 12px;min-height:10.5em;font-size:15px}
+.tour figcaption strong{display:block;margin:0 0 5px;font-size:17px}
+}
+.tint{background:var(--pale);border-block:1px solid var(--line)}
+.link{color:var(--violet);font-size:15px;font-weight:600}
+.link:hover{text-decoration:underline}
+.case .row,.metrics .row{align-items:baseline;flex-wrap:wrap;gap:8px}
+.case h2{font-size:clamp(26px,3vw,40px)}
+.case .choice[aria-pressed=true]{background:white;border-color:#d6d1f9;box-shadow:0 6px 24px #28206008}
+.case .choice:hover{background:white}
+.diagram{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin:38px 0 36px}
+.diagram article{border-top:2px solid #a7a0ee;padding:20px 0 6px}
+h3{font-size:21px;margin-bottom:12px}
+.diagram small{display:block;color:#5846cd;font-size:13px;margin-bottom:10px;font-weight:600}
+details{border-block:1px solid var(--line);padding:17px 0}
+details p{margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+.metrics{background:#191933;color:white}
+.metrics .label,.metrics .link{color:#c1bdff}
+.metrics p{color:#c1c3dc}
+.metrics .choice{color:#c9cbe0}
+.metrics .choice span{color:#abaad1}
+.metrics .choice:hover{background:#292944}
+.metrics .choice[aria-pressed=true]{background:#393660;border-color:#68639f;color:white}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:40px}
+.stats article{padding-top:22px;border-top:1px solid #414263}
+.stats strong{display:block;font:600 clamp(30px,3vw,44px)/1.4 "Segoe UI",sans-serif;letter-spacing:-.04em;margin-bottom:9px}
+.stats p{font-size:15px;margin:6px 0 12px}
+.metrics .frame{border-color:#484a64}
+.metrics figcaption{color:#dedff2}
+footer .wrap{padding:38px 0;flex-wrap:wrap}
+dialog{border:none;background:white;border-radius:15px;padding:0;width:fit-content;max-width:96vw;max-height:96dvh;color:inherit}
+dialog::backdrop{background:#0b0b22cc}
+dialog .row{padding:8px 14px;font-size:14px}
+dialog button{font-size:15px;min-height:34px;color:var(--violet)}
+#viewer{overflow:auto;max-height:calc(95dvh - 54px)}
+#viewer img{display:block;max-width:96vw;max-height:calc(95dvh - 54px);cursor:zoom-in}
+#viewer.big img{max-width:none;max-height:none;cursor:zoom-out}
+@media(max-width:850px){
+.tour{grid-template-columns:1fr;gap:16px;margin-top:25px}
+.choices{grid-template-columns:repeat(2,1fr)}
+.choice{font-size:15px;padding:10px;gap:8px}
+.choice[aria-pressed=true]:after{display:none}
+.diagram,.stats{grid-template-columns:1fr;gap:16px;margin-top:25px}
+.section{padding:62px 0}
+nav{gap:16px}
+}
+@media(max-width:650px){
+:root{scroll-padding-top:80px}
+header .wrap{flex-wrap:wrap;height:auto;gap:0;padding:10px 0 7px}
+.brand{font-size:19px}.brand svg{width:29px;height:29px}
+nav{order:3;width:100%;margin-top:9px;font-size:13px;gap:8px}
+.hero{padding-top:42px}
+h1{font-size:clamp(28px,8.3vw,48px);margin:14px 0;white-space:nowrap}
+.hero p,.intro{font-size:15px;text-align:left}
+.hero p br{display:none}
+.hero .label{font-size:12px;gap:6px}
+.hero .label:before,.hero .label:after{width:12px}
+.actions{gap:8px;margin:22px 0 30px}
+.btn{font-size:14px;padding:10px 12px;gap:4px}
+.cover{padding:4px;border-radius:15px}
+.cover .frame{aspect-ratio:1400/950}
+.frame{border-radius:10px}
+.frame:after{font-size:12px;right:6px;bottom:6px}
+figcaption,.note{font-size:13px;text-align:left;margin-top:13px}
+.section{padding:48px 0}
+.tour figcaption{font-size:15px;margin-top:12px}
+.choice{font-size:14px;padding:9px 5px;gap:6px}
+.choice span{font-size:11px}
+footer .wrap{gap:12px}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.btn,.choice{transition:background .18s,color .18s}}
 </style>
-<header><strong>AI Tutor</strong>智能备课助手<small>独立开发 · 界面实录</small></header>
-<main><section><div><b>Agentic RAG　/　LangGraph</b><h1>给这段教案<br>补一个反例</h1>
-<p>以一节概率课为例，看看助手如何找到证据、提出修改，再交给教师确认。</p>
-<a style="color:#5140be;font-weight:600" href="assets/ai-tutor-90s.mp4" target="_blank" rel="noopener">▶ 观看 90 秒演示 · 静音字幕版</a><nav aria-label="切换界面截图"><button aria-pressed="true"><span>01</span>追踪一次修改</button><button aria-pressed="false"><span>02</span>对照教材原文</button><button aria-pressed="false"><span>03</span>逐段编辑</button><button aria-pressed="false"><span>04</span>检索与补查</button><button aria-pressed="false"><span>05</span>确认修改</button><button aria-pressed="false"><span>06</span>运行分析</button><button aria-pressed="false"><span>07</span>精排取舍</button><button aria-pressed="false"><span>08</span>工具误选</button><button aria-pressed="false"><span>09</span>复核误判</button></nav></div>
-<figure><a id="zoom" href="assets/workflow.png" target="_blank" rel="noopener"><img src="assets/workflow.png" alt="工具执行路径"></a><figcaption aria-live="polite"><h2>追踪一次修改</h2><p>打开第 1 段，要求助手核对等可能条件并补充反例。点击执行路径中的节点，可以看到工具返回了什么、花了多久。</p><small>选择章节切换截图，点击图片查看原图。课例采用本机模式。</small></figcaption></figure></section>
-<footer><p><a href="https://github.com/latent-workshop/ai-tutor-showcase" target="_blank" rel="noopener">GitHub 项目主页 ↗</a>　·　<a href="https://github.com/latent-workshop/ai-tutor-showcase/blob/main/docs/design.md" target="_blank" rel="noopener">架构与代码节选 ↗</a></p><div><article><a href="results/retrieval.csv">检索记录 ↗</a><strong>737 → 137 ms</strong>120 条查询的平均耗时。全量与自适应精排的 Recall@5 均为 97.1%。</article><article><a href="results/agent.csv">工具调用记录 ↗</a><strong>28 → 40 / 40</strong>本地开发集通过数，另有 20 条回归任务。</article><article><a href="results/review.csv">生成复核记录 ↗</a><strong>49 / 50</strong>DeepSeek 全量复核检出的错误数，另有 10 条正确样本中的 8 条被误报。</article></div><p>以上为自编应用样本的历史记录，点击各项标题查看 CSV。</p></footer></main>
+</head>
+<body id="top">
+<header><div class="wrap">
+<a class="brand" href="#top"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#5643db" rx="10"/><path d="M18 12Q14 9 7 11V25Q13 23 18 26Q23 23 29 25V11Q22 9 18 12V26" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>AI Tutor</a>
+<nav aria-label="产品介绍"><a href="#tour">备课流程</a><a href="#case">修订案例</a><a href="#design">技术架构</a><a href="#metrics">评测结果</a></nav>
+<a class="git" href="https://github.com/latent-workshop/ai-tutor-showcase">GitHub ↗</a></div></header>
+<main>
+<section class="hero"><div class="wrap">
+<div class="label">独立开发　/　Agentic RAG + LangGraph</div>
+<h1><span>AI Tutor</span> 智能备课平台</h1>
+<p>教师选好教材、写下教学目标，AI Tutor 就能按目标查找原文，生成可编辑的教案。<br>每段都能回看教材出处，也能用一句话让助手检查推理、修改内容。</p>
+<div class="actions"><a href="#tour" class="btn primary">查看备课流程 ↓</a>
+<a class="btn" href="assets/ai-tutor-90s.mp4" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4 2L18 10L4 18Z"/></svg>90 秒课例演示</a></div>
+<figure><div class="cover"><button type="button" class="frame" aria-label="放大教案编辑器截图"><img src="assets/editor.png" alt="掷骰子与等可能事件的三段教案，左侧为教学大纲，中间为正文，右侧为段落助手" fetchpriority="high"></button></div>
+<figcaption>教案编辑器 · 左侧切换教学段落，中间编辑正文，右侧与助手对话、核对出处。点击截图可放大。</figcaption></figure>
+</div></section>
+<section id="tour" class="section wrap">
+<div class="label">01　/　备课流程</div>
+<h2>从教材到教案，只需四步</h2>
+<p class="intro">以“掷骰子与等可能事件”为例，点选下方步骤，看看教师如何把五页材料整理成一份三段式教案。</p>
+<div class="tour">
+<div class="choices" role="group" aria-label="备课步骤">
+<button type="button" class="choice" aria-pressed="true" data-file="library" data-title="导入一本教材" data-caption="教师可以导入文字版 PDF，或从书库选择已有教材。这里使用自编的五页概率课例，备课时只查这份材料。"><span>01</span>选择教材</button>
+<button type="button" class="choice" aria-pressed="false" data-file="planning" data-title="设计一节概率课" data-caption="课题是“掷骰子与等可能事件”。教师写下三个目标，依次讲清等可能条件、均匀骰子的计算和不均匀骰子的反例。"><span>02</span>设定教学目标</button>
+<button type="button" class="choice" aria-pressed="false" data-file="evidence" data-title="给每个目标选依据" data-caption="系统分别检索三个目标。点击第二项目标，右侧显示第 3 页的计算依据。教师可以替换片段，也可以跳过这一项。"><span>03</span>逐项核对原文</button>
+<button type="button" class="choice" aria-pressed="false" data-file="editor" data-title="拿到三段草稿" data-caption="确认材料后，系统按目标生成三段教案。教师可以修改标题、调整课堂活动，或选中一段交给右侧助手继续处理。"><span>04</span>生成并编辑教案</button>
+</div>
+<figure><button class="frame" type="button" aria-label="放大当前截图"><img loading="lazy" src="assets/library.png" alt="导入一本教材"></button>
+<figcaption aria-live="polite"><strong>导入一本教材</strong><span>教师可以导入文字版 PDF，或从书库选择已有教材。这里使用自编的五页概率课例，备课时只查这份材料。</span></figcaption></figure>
+</div>
+<p class="note">本页为真实界面的静态导览。课例使用本地检索、教师填写的目标和模板草稿。云端规划、写作与复核见<a class="link" href="#design">技术架构 ↓</a></p>
+</section>
+<section id="case" class="section tint case"><div class="wrap">
+<div class="label">02　/　修订案例</div>
+<div class="row"><h2>“检查等可能条件，再补一个反例。”</h2><a class="link" href="https://github.com/latent-workshop/ai-tutor-showcase/blob/main/docs/walkthrough.md">查看操作记录 ↗</a></div>
+<p class="intro">六面骰子有三个偶数面，掷出偶数的概率就一定是 1/2 吗？教师想让学生看到这个算法的前提。教案已经写好，只需改第一段，保留后面的教学安排。</p>
+<div class="tour">
+<div class="choices" role="group" aria-label="查看助手的处理过程">
+<button type="button" class="choice" aria-pressed="true" data-file="workflow" data-title="只处理第一段" data-caption="教师选中“等可能条件”，要求助手检查前提并补充反例。助手先读取当前段落和已有出处，再查找新的依据。"><span>01</span>理解修改要求</button>
+<button type="button" class="choice" aria-pressed="false" data-file="lookup" data-title="换个说法再查一次" data-caption="在同一课例的另一条检索指令中，“偏骰”没有直接命中。助手改用教材中的“不均匀骰子”补查，在第 4 页找到了例子。"><span>02</span>补查教材证据</button>
+<button type="button" class="choice" aria-pressed="false" data-file="revision" data-title="把条件讲清楚" data-caption="建议补充一个反例。若三个偶数面各有 2/9 的概率，掷出偶数的概率就是 2/3。教师可以对照原文，放弃建议或采纳后保存。"><span>03</span>对照并确认修改</button>
+<button type="button" class="choice" aria-pressed="false" data-file="trace" data-title="核对助手做过什么" data-caption="运行分析记录了每次任务的工具顺序、执行耗时和检索次数。这两次操作均走本地规则，模型请求数为零。"><span>04</span>回看执行轨迹</button>
+</div>
+<figure><button class="frame" type="button" aria-label="放大当前截图"><img loading="lazy" src="assets/workflow.png" alt="只处理第一段"></button>
+<figcaption aria-live="polite"><strong>只处理第一段</strong><span>教师选中“等可能条件”，要求助手检查前提并补充反例。助手先读取当前段落和已有出处，再查找新的依据。</span></figcaption></figure>
+</div>
+</div></section>
+<section id="design" class="section wrap">
+<div class="label">03　/　技术架构</div>
+<h2>整课按目标生成，修订只改选中的段落</h2>
+<p class="intro">我用 Python 和 FastAPI 搭建服务，用 SQLite 保存教材与草稿。整课生成和段落助手共用教材证据，教师可以从正文随时回到原文。</p>
+<div class="diagram">
+<article><small>01　Planner · Agentic RAG</small><h3>为每个目标查找依据</h3>
+<p>教师填写目标，或由云端模型规划。Dense 与 BM25 分别召回，RRF 融合候选。两路首位一致时跳过精排，否则用 Cross-Encoder 对前五条打分。</p></article>
+<article><small>02　Pydantic · LLM 复核</small><h3>逐段写作和复查</h3>
+<p>系统先检查结构和引用。开启协同复核后，再检查推理、条件与证据。可修复的段落只重写一次。证据不足或复查仍有疑点时，保留初稿交给教师。</p></article>
+<article><small>03　LangGraph · Tool Calling</small><h3>根据教师意图调用工具</h3>
+<p>只问出处就读取已有引用，需要新材料才补查。助手结合最近四轮对话、早期摘要和教师偏好理解后续要求。改写先生成预览，教师确认后才应用。</p></article>
+</div>
+<details><summary>本地模式和云端模式分别做了什么？</summary>
+<p>本次课例在本地用模板生成草稿，段落助手按规则选择工具。云端模式将规划、写作和复核拆成对同一模型的不同调用。下方 DeepSeek 复核指标来自单独的历史评测。</p>
+<p>此站仅展示界面与脱敏记录，不接收教材，也不发起模型请求。</p></details>
+<p style="margin-top:24px"><a class="link" href="https://github.com/latent-workshop/ai-tutor-showcase/blob/main/docs/design.md">查看架构图与应用代码节选 ↗</a></p>
+</section>
+<section id="metrics" class="section metrics"><div class="wrap">
+<div class="label">04　/　评测结果</div>
+<div class="row"><h2>检索速度、任务完成和错误检出</h2><a class="link" href="https://github.com/latent-workshop/ai-tutor-showcase/blob/main/docs/evaluation.md">评测方法与失败案例 ↗</a></div>
+<p>三组自编应用样本分别评测检索、工具调度与生成复核。下方可以切换看板，查看具体失误。</p>
+<div class="stats">
+<article><strong>737 → 137 ms</strong><h3>平均检索耗时</h3><p>120 条查询，本机从全量切换到自适应精排。打分次数从 1,440 降到 240，两组 Recall@5 均为 97.1%。</p><a class="link" href="results/retrieval.csv">检索记录 CSV ↓</a></article>
+<article><strong>28/40 → 40/40</strong><h3>本地开发集通过数</h3><p>优化工具选择和终止条件后，40 条开发任务全部通过。另有 20 条回归任务，通过数从 18 提升到 20。</p><a class="link" href="results/agent.csv">任务记录 CSV ↓</a></article>
+<article><strong>49 / 50</strong><h3>全量复核检出的错误</h3><p>DeepSeek Flash 检出 50 条错误中的 49 条，另将 10 条正确样本中的 8 条误报为错误。F1 为 0.916。</p><a class="link" href="results/review.csv">复核记录 CSV ↓</a></article>
+</div>
+<div class="tour">
+<div class="choices" role="group" aria-label="评测看板">
+<button type="button" class="choice" aria-pressed="true" data-file="retrieval" data-title="两路检索也会一起选错" data-caption="在 R006 中，两路都把定义排在示例之前。跳过精排后，目标示例仍在第二位。120 条查询中有 6 条的 nDCG@5 低于全量精排。"><span>01</span>检索排序</button>
+<button type="button" class="choice" aria-pressed="false" data-file="agent" data-title="问出处时直接读引用" data-caption="D02 询问“对应的是哪一页”。原路径重新检索，可能找到别的片段。优化后直接读取当前段落的引用，两条路径均调用了两次工具。"><span>02</span>工具调度</button>
+<button type="button" class="choice" aria-pressed="false" data-file="review" data-title="模型也会漏掉错误等式" data-caption="Q110 中，全量复核漏过了 4/6 = 3/4。分数校验规则先标出疑点后，模型在复核时给出了正确结果 2/3。"><span>03</span>生成复核</button>
+</div>
+<figure><button class="frame" type="button" aria-label="放大当前截图"><img loading="lazy" src="assets/retrieval.png" alt="两路检索也会一起选错"></button>
+<figcaption aria-live="polite"><strong>两路检索也会一起选错</strong><span>在 R006 中，两路都把定义排在示例之前。跳过精排后，目标示例仍在第二位。120 条查询中有 6 条的 nDCG@5 低于全量精排。</span></figcaption></figure>
+</div>
+</div></section>
+</main>
+<footer><div class="wrap"><span>AI Tutor　·　智能备课平台</span><a href="https://github.com/latent-workshop/ai-tutor-showcase">GitHub 项目主页 ↗</a><a href="#top">返回顶部 ↑</a></div></footer>
+<dialog aria-labelledby="imageTitle"><div class="row"><strong id="imageTitle">界面截图</strong><button id="resize" type="button">原始尺寸</button><button id="close" type="button">关闭 ×</button></div><div id="viewer"><img alt=""></div></dialog>
 <script>
-const shots=[["workflow","追踪一次修改","打开第 1 段，要求助手核对等可能条件并补充反例。点击执行路径中的节点，可以看到工具返回了什么、花了多久。"],["evidence","对照教材原文","左侧按教学目标选择证据，右侧定位第 3 页，核对均匀骰子的计算依据。"],["editor","逐段编辑","从左侧大纲跳到教学目标，在正文修改教案，右侧随时核对出处。"],["lookup","检索与补查","同一句指令查找三个知识点。“偏骰”经改写后命中第 4 页的“不均匀骰子”。"],["revision","确认修改","三个偶数面各占 2/9，合计 2/3。教师查看绿色新增段落后，可以采纳或放弃。"],["trace","运行分析","两次本地任务没有调用云端。展开记录可以查看逐步耗时和检索结果数。"],["retrieval","精排取舍","120 条自编查询中，72 条跳过精排，48 条只对前五个候选打分。6 条查询的 nDCG@5 出现退步。"],["agent","工具误选","面对“对应的是哪一页？”，优化后的助手直接读取原引用，避免重新搜索导致出处变化。"],["review","复核误判","模型漏过了 4/6 = 3/4 这一错误。加入分数校验提示后，复核指出应约为 2/3。图中是旧版策略的历史记录。"]],buttons=document.querySelectorAll("nav button");
-buttons.forEach((btn,i)=>btn.onclick=()=>{
-const [key,title,detail]=shots[i];
-buttons.forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
-document.querySelector("img").src=document.querySelector("#zoom").href="assets/"+key+".png";
-document.querySelector("img").alt=document.querySelector("h2").textContent=title;
-document.querySelector("figcaption p").textContent=detail;
-});
-</script></html>
+for (const tour of document.querySelectorAll('.tour')){
+  const choices=tour.querySelectorAll('.choice');
+  const img=tour.querySelector('img');
+  for(const choice of choices) choice.onclick=()=>{
+    for(const item of choices) item.setAttribute('aria-pressed',item===choice);
+    const {file,title,caption}=choice.dataset;
+    img.src='assets/'+file+'.png';
+    img.alt=title;
+    tour.querySelector('figcaption strong').textContent=title;
+    tour.querySelector('figcaption span').textContent=caption;
+  };
+}
+const dialog=document.querySelector('dialog'), viewer=document.querySelector('#viewer');
+const zoomImage=viewer.querySelector('img'), resize=document.querySelector('#resize');
+function zoom(big){
+  viewer.classList.toggle('big',big);
+  resize.textContent=big?'适应窗口':'原始尺寸';
+  viewer.scrollTo(0,0);
+}
+for(const frame of document.querySelectorAll('.frame')) frame.onclick=()=>{
+  const img=frame.querySelector('img');
+  zoomImage.src=img.src;
+  zoomImage.alt=img.alt;
+  zoom(false);
+  dialog.showModal();
+};
+resize.onclick=()=>zoom(!viewer.classList.contains('big'));
+zoomImage.onclick=event=>{
+  const x=event.offsetX/zoomImage.width,y=event.offsetY/zoomImage.height;
+  resize.click();
+  if(viewer.classList.contains('big')) viewer.scrollTo(x*zoomImage.width-viewer.clientWidth/2,y*zoomImage.height-viewer.clientHeight/2);
+};
+document.querySelector('#close').onclick=()=>dialog.close();
+dialog.onclick=e=>{if(e.target===dialog) dialog.close()};
+</script>
+</body>
+</html>

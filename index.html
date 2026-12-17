@@ -40,6 +40,10 @@ h1 span{color:var(--violet);font-family:Arial;letter-spacing:-.065em;margin-righ
 .primary:hover{background:#4131bd;color:white}
 .frame{display:block;position:relative;cursor:zoom-in;border-radius:16px;overflow:hidden;width:100%;background:white;border:1px solid var(--line);box-shadow:0 12px 34px #2820600d}
 .frame img{display:block;width:100%;height:auto;aspect-ratio:1400/950}
+.architecture{margin:30px auto 0;max-width:1020px}
+.architecture img{aspect-ratio:1320/1136}
+.frame.architecture:after{content:none}
+.architecture:hover{border-color:var(--violet)}
 .frame:after{content:"⤢  放大";position:absolute;right:12px;bottom:12px;padding:4px 11px;font-size:13px;border-radius:8px;background:#23243deb;color:white}
 .frame:hover:after{background:var(--violet)}
 .cover{max-width:1070px;margin:auto;padding:9px;border-radius:24px;background:#ffffff88;box-shadow:0 24px 66px -22px #34347847,0 0 0 1px #ffffff}
@@ -188,6 +192,8 @@ footer .wrap{gap:12px}
 <div class="label">03　/　技术架构</div>
 <h2>整课按目标生成，修订只改选中的段落</h2>
 <p class="intro">我用 Python 和 FastAPI 搭建服务，用 SQLite 保存教材与草稿。整课生成和段落助手共用教材证据，教师可以从正文随时回到原文。</p>
+<p class="note"><a class="link" href="assets/architecture.png" target="_blank" rel="noopener">查看高清架构图 ↗</a></p>
+<button class="frame architecture" type="button" aria-label="放大系统架构图"><img loading="lazy" src="assets/architecture.png" alt="整课生成和段落修订共享检索、校验与存储服务，离线评测独立运行"></button>
 <div class="diagram">
 <article><small>01　Planner · Agentic RAG</small><h3>为每个目标查找依据</h3>
 <p>教师填写目标，或由云端模型规划。Dense 与 BM25 分别召回，RRF 融合候选。两路首位一致时跳过精排，否则用 Cross-Encoder 对前五条打分。</p></article>
@@ -247,6 +253,7 @@ for(const frame of document.querySelectorAll('.frame')) frame.onclick=()=>{
   const img=frame.querySelector('img');
   zoomImage.src=img.src;
   zoomImage.alt=img.alt;
+  document.querySelector('#imageTitle').textContent=frame.classList.contains('architecture')?'系统架构图':'界面截图';
   zoom(false);
   dialog.showModal();
 };

@@ -35,6 +35,14 @@
 
 [查看五步工具调用](assets/workflow.png)　·　[查看运行耗时](assets/trace.png)　·　[阅读完整操作记录](docs/walkthrough.md)
 
+## 系统架构
+
+[![AI Tutor 系统架构。整课生成与段落修订共享教材检索、质量校验和存储，离线评测独立运行。](assets/architecture.png)](assets/architecture.png)
+
+**整课生成**以教师确认的教材片段为依据。**段落修订**只处理选中的段落，LangGraph 根据工具结果决定继续检索、提出修改或直接回答。两条路径都保留教材出处。
+
+[放大查看](assets/architecture.png)　·　[查看生成与复核分支、代码节选](docs/design.md)
+
 ## 关键设计与验证
 
 ### 何时值得调用精排模型？
